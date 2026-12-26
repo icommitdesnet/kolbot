@@ -66,6 +66,7 @@ To keep your installation updated, you can run `update.bat` at any time to pull 
 - [manual playing](https://github.com/blizzhackers/documentation/blob/restructure/kolbot/ManualPlay.md/#manual-playing)
 - [multi botting](https://github.com/blizzhackers/documentation/blob/restructure/kolbot/MultiBotting.md/#multi-botting)
 - [kolbot-SoloPlay](https://github.com/blizzhackers/kolbot-SoloPlay)
+- [AutoMule](d2bs/kolbot/libs/systems/automule/README.md)
 - [character config](https://github.com/blizzhackers/documentation/blob/restructure/kolbot/CharacterConfig.md/#character-configuration)
 - [TCP/IP Games](https://github.com/blizzhackers/documentation/blob/restructure/kolbot/TCP-IP%20games.md#tcpip-games)
 

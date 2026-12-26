@@ -82,6 +82,15 @@ declare global {
     torchMuleInfo?: muleObj;
   };
 
+  /** Item saved by the game that triggered muling, matched again by {@link AutoMule.getHandoffItems}. */
+  type MuleHandoffItem = {
+    /** classid, quality, ilvl and name */
+    id: string;
+    /** storage location, x and y */
+    position: string;
+    description: string;
+  };
+
   // Value shape of the global `AutoMule` const in AutoMule.js (bound there via JSDoc @type).
   // Declaring the const here as well would collide: both files are global scripts.
   // Ambient value declaration (Skill/Attack/Misc precedent): the checker leaves some
@@ -97,6 +106,7 @@ declare global {
     torchAnniCheck: boolean | 1 | 2;
     gids: Set<number>;
     baseGids: Set<number>;
+    handoffReady: boolean;
     getInfo(): MuleProfileInfo | undefined;
     muleCheck(): boolean;
     getMule(): muleObj | false;
@@ -105,6 +115,12 @@ declare global {
     isFinished(): boolean;
     verifyMulePrefix(mulePrefix: string): boolean;
     dropStuff(): boolean;
+    handoffFile(): string;
+    clearHandoff(): void;
+    initHandoff(): void;
+    describeItem(item: ItemUnit): MuleHandoffItem;
+    saveHandoff(items: ItemUnit[]): void;
+    getHandoffItems(): ItemUnit[];
     matchItem(item: ItemUnit, list: (number | string | ((item: ItemUnit) => boolean))[]): boolean;
     getMuleItems(): ItemUnit[] | false;
     utilityIngredient(item: ItemUnit): boolean;

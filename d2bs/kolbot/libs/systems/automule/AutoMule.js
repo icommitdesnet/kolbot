@@ -24,6 +24,7 @@ const AutoMule = {
   torchAnniCheck: false,
   gids: new Set(),
   baseGids: new Set(),
+  handoffReady: false,
 
   // ################################## //
   /* ##### Master/Muler Functions ##### */
@@ -325,6 +326,8 @@ const AutoMule = {
     if (!((info.hasOwnProperty("muleInfo") && String.isEqual(me.gamename, info.muleInfo.muleGameName[0]))
         || (info.hasOwnProperty("torchMuleInfo") && String.isEqual(me.gamename, info.torchMuleInfo.muleGameName[0])))
     ) {
+      info.hasOwnProperty("muleInfo") && this.initHandoff();
+
       return false;
     }
 
@@ -528,15 +531,34 @@ const AutoMule = {
   dropStuff: function () {
     if (!Town.openStash()) return false;
 
-    let items = (this.getMuleItems() || []);
+    // Drop what the game that triggered muling decided on. Evaluating again in here can give a different
+    // result (mule games are usually normal difficulty), leaving nothing to drop and triggering muling forever.
+    let items = this.getHandoffItems();
+    !items.length && (items = this.getMuleItems() || []);
     if (items.length === 0) return false;
     items.forEach(item => AutoMule.gids.add(item.gid));
 
     D2Bot.printToConsole("AutoMule: Transfering " + items.length + " items.", sdk.colors.D2Bot.DarkGold);
     D2Bot.printToConsole("AutoMule: " + JSON.stringify(items.map(i => i.prettyPrint)), sdk.colors.D2Bot.DarkGold);
     
-    items.forEach(item => item.drop());
-    delay(1000);
+    let remaining = items;
+
+    for (let i = 0; i < 3 && remaining.length > 0; i += 1) {
+      remaining.forEach(item => item.drop());
+      delay(1000);
+      remaining = remaining
+        .map(item => me.getItem(item.classid, -1, item.gid))
+        .filter(item => !!item);
+    }
+
+    if (remaining.length > 0) {
+      D2Bot.printToConsole(
+        "AutoMule: Failed to drop " + JSON.stringify(remaining.map(i => i.prettyPrint)),
+        sdk.colors.D2Bot.Red
+      );
+    }
+
+    this.clearHandoff();
     me.cancel();
 
     // clean up stash
@@ -544,6 +566,132 @@ const AutoMule = {
     me.cancelUIFlags();
 
     return true;
+  },
+
+  /** @returns {string} path of the file carrying the mule list from the triggering game into the mule game */
+  handoffFile: function () {
+    return "logs/MuleHandoff." + me.profile + ".json";
+  },
+
+  /**
+   * Remove the saved mule list
+   */
+  clearHandoff: function () {
+    try {
+      FileTools.exists(this.handoffFile()) && FileTools.remove(this.handoffFile());
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  /**
+   * Wraps the active getMuleItems (which may be an override) so every trigger check in this game decides on
+   * up to date system lists and saves its result for the mule game.
+   */
+  initHandoff: function () {
+    if (this.handoffReady) return;
+    this.handoffReady = true;
+    this.clearHandoff();
+
+    const evaluate = this.getMuleItems;
+
+    /** @returns {ItemUnit[] | false} */
+    this.getMuleItems = function () {
+      // Same order as on game start, cubing skips items reserved for runewords
+      try {
+        Config.MakeRunewords && Runewords.buildLists();
+        Config.Cubing && Cubing.update();
+        AutoMule.baseGids.clear();
+      } catch (e) {
+        console.error(e);
+      }
+
+      const items = evaluate.call(AutoMule);
+      items && AutoMule.saveHandoff(items);
+
+      return items;
+    };
+  },
+
+  /**
+   * gids change between games, so describe the item by what stays the same
+   * @param {ItemUnit} item
+   * @returns {MuleHandoffItem}
+   */
+  describeItem: function (item) {
+    return {
+      id: [item.classid, item.quality, item.ilvl, item.prettyPrint].join("|"),
+      position: [item.location, item.x, item.y].join("|"),
+      description: item.description || "",
+    };
+  },
+
+  /**
+   * Save the mule list for the mule game, an empty list removes it
+   * @param {ItemUnit[]} items
+   */
+  saveHandoff: function (items) {
+    if (!items.length) {
+      this.clearHandoff();
+
+      return;
+    }
+
+    try {
+      FileTools.writeText(this.handoffFile(), JSON.stringify({
+        character: me.name,
+        items: items.map(item => this.describeItem(item)),
+      }));
+    } catch (e) {
+      // without the list the mule game evaluates the items itself
+      console.error(e);
+    }
+  },
+
+  /**
+   * Find the items saved by the game that triggered muling
+   * @returns {ItemUnit[]} empty if there is no list for this character
+   */
+  getHandoffItems: function () {
+    /** @type {MuleHandoffItem[]} */
+    let wanted = [];
+
+    try {
+      if (!FileTools.exists(this.handoffFile())) return [];
+      const saved = JSON.parse(FileTools.readText(this.handoffFile()));
+      if (!saved || saved.character !== me.name || !Array.isArray(saved.items)) return [];
+      wanted = saved.items;
+    } catch (e) {
+      console.error(e);
+
+      return [];
+    }
+
+    const found = [];
+    const owned = me.getItemsEx()
+      .filter(item => item.isInStorage)
+      .map(item => ({ item: item, info: this.describeItem(item) }));
+
+    /** @param {(a: MuleHandoffItem, b: MuleHandoffItem) => boolean} isSame */
+    const take = function (isSame) {
+      wanted = wanted.filter(function (entry) {
+        const index = owned.findIndex(el => el.info.id === entry.id && isSame(el.info, entry));
+        if (index === -1) return true;
+        found.push(owned.splice(index, 1)[0].item);
+
+        return false;
+      });
+    };
+
+    take((a, b) => a.position === b.position);
+    // it was moved since, only accept an item with the same stats
+    take((a, b) => a.description === b.description);
+
+    if (wanted.length > 0) {
+      console.warn("AutoMule: Couldn't find " + wanted.map(entry => entry.id).join(", "));
+    }
+
+    return found;
   },
 
   /**

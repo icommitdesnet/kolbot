@@ -29,6 +29,16 @@ includeIfNotIncluded("core/Me.js");
   const Controls = require("./modules/Control");
 
   /**
+   * The character name in a slot's text. The game appends the guild tag to it, which some realms
+   * fill with the game version, e.g. "Name {14}". A name itself can't contain braces.
+   * @param {string} text - the name line of the slot
+   * @returns {string}
+   */
+  const parseCharName = function (text) {
+    return text.replace(/\s*\{[^}]*\}\s*$/, "");
+  };
+
+  /**
    * The engine's character list, or false on a D2BS without getCharacterList or while the list
    * can't be read yet; callers then page through the slot controls instead.
    * @returns {CharSelectCharacter[] | false}
@@ -54,7 +64,9 @@ includeIfNotIncluded("core/Me.js");
     do {
       if (control.xsize !== xsize || control.ysize !== ysize) continue;
       let text = control.getText();
-      if (Array.isArray(text) && String.isEqual(text[1], name)) return control;
+      if (Array.isArray(text) && typeof text[1] === "string" && String.isEqual(parseCharName(text[1]), name)) {
+        return control;
+      }
     } while (control.getNext());
 
     return false;
@@ -377,7 +389,7 @@ includeIfNotIncluded("core/Me.js");
             if (Array.isArray(text) && typeof text[1] === "string") {
               count++;
 
-              if (String.isEqual(text[1], info.charName)) {
+              if (String.isEqual(parseCharName(text[1]), info.charName)) {
                 if (!singlePlayer && info.ladder && !text.some(matchLadderString)) continue;
                 // how to check hardcore?
                 return control;
@@ -443,8 +455,9 @@ includeIfNotIncluded("core/Me.js");
             if (text instanceof Array && typeof text[1] === "string") {
               count++;
 
-              if (list.indexOf(text[1]) === -1) {
-                list.push(text[1]);
+              let name = parseCharName(text[1]);
+              if (list.indexOf(name) === -1) {
+                list.push(name);
               }
             }
           } while (count < cap && control.getNext());

@@ -137,6 +137,7 @@ Write-Host ""
 Write-Host "Copying SoloPlay configuration files..."
 Copy-IfNotExists "$SOLOPLAY_SETUP_DIR\Settings.js" "$SOLOPLAY_SETTINGS_DIR\Settings.js" "Settings.js to SoloPlay Settings directory"
 Copy-IfNotExists "$SOLOPLAY_SETUP_DIR\AdvancedSettings.js" "$SOLOPLAY_SETTINGS_DIR\AdvancedSettings.js" "AdvancedSettings.js to SoloPlay Settings directory"
+Copy-IfNotExists "$SOLOPLAY_SETUP_DIR\SharingConfig.js" "$SOLOPLAY_SETTINGS_DIR\SharingConfig.js" "SharingConfig.js to SoloPlay Settings directory"
 Copy-IfNotExists "$SOLOPLAY_SETUP_DIR\StarterConfig.js" "$SOLOPLAY_OOG_DIR\StarterConfig.js" "StarterConfig.js to SoloPlay OOG directory"
 Write-Host ""
 

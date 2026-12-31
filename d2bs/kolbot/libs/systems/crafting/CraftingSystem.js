@@ -128,7 +128,7 @@ CraftingSystem.getWorker = function () {
   function checkEvent(mode, msg) {
     if (mode === 4) {
       for (let i = 0; i < info.CraftingGames.length; i += 1) {
-        if (info.CraftingGames[i] && msg.match(info.CraftingGames[i], "i")) {
+        if (info.CraftingGames[i] && new RegExp(info.CraftingGames[i], "i").test(msg)) {
           rval.game = msg.split("/");
 
           break;
@@ -171,7 +171,7 @@ CraftingSystem.inGameCheck = function () {
 
   if (info && info.collector) {
     for (let i = 0; i < info.CraftingGames.length; i += 1) {
-      if (info.CraftingGames[i] && me.gamename.match(info.CraftingGames[i], "i")) {
+      if (info.CraftingGames[i] && new RegExp(info.CraftingGames[i], "i").test(me.gamename)) {
         CraftingSystem.dropItems();
         me.cancel();
         delay(5000);

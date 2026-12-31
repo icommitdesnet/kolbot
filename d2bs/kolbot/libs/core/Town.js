@@ -1459,18 +1459,20 @@ const Town = {
     let npc = Town.initNPC("Merc", "reviveMerc");
     if (!npc) return false;
 
+    // "You do not have enough gold for that."
+    const notEnoughGold = new RegExp(getLocaleString(sdk.locale.dialog.youDoNotHaveEnoughGoldForThat), "i");
+
     MainLoop:
     for (let i = 0; i < 3; i += 1) {
       let dialog = getDialogLines();
 
       for (let lines = 0; lines < dialog.length; lines += 1) {
-        if (dialog[lines].text.match(":", "gi")) {
+        if (dialog[lines].text.includes(":")) {
           dialog[lines].handler();
           delay(Math.max(750, me.ping * 2));
         }
 
-        // "You do not have enough gold for that."
-        if (dialog[lines].text.match(getLocaleString(sdk.locale.dialog.youDoNotHaveEnoughGoldForThat), "gi")) {
+        if (notEnoughGold.test(dialog[lines].text)) {
           return false;
         }
       }

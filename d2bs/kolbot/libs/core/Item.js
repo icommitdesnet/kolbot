@@ -201,8 +201,8 @@ const Item = {
      * @returns {number}
      */
     function sortEq (a, b) {
-      if (Item.canEquip(a)) return -1;
-      if (Item.canEquip(b)) return 1;
+      const [aCanEquip, bCanEquip] = [Item.canEquip(a), Item.canEquip(b)];
+      if (aCanEquip !== bCanEquip) return aCanEquip ? -1 : 1;
 
       return 0;
     }

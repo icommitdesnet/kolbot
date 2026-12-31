@@ -131,11 +131,17 @@
       }
 
       // Entrance to Star / De Seis
-      if (me.y > 5325 || me.y < 5260) return (a.y > b.y ? -1 : 1);
+      if (me.y > 5325 || me.y < 5260) return b.y - a.y;
       // Vizier
-      if (me.x < 7765) return (a.x > b.x ? -1 : 1);
+      if (me.x < 7765) return b.x - a.x;
       // Infector
-      if (me.x > 7825) return (!checkCollision(me, a, sdk.collision.BlockWall) && a.x < b.x ? -1 : 1);
+      if (me.x > 7825) {
+        const aBlocked = !!checkCollision(me, a, sdk.collision.BlockWall);
+        const bBlocked = !!checkCollision(me, b, sdk.collision.BlockWall);
+        if (aBlocked !== bBlocked) return aBlocked ? 1 : -1;
+
+        return a.x - b.x;
+      }
 
       return getDistance(me, a) - getDistance(me, b);
     },
@@ -804,10 +810,9 @@
         let tookPortalToChaos = getUnits(sdk.unittype.Object, "portal").filter(function (portal) {
           return portal.objtype === sdk.areas.ChaosSanctuary;
         }).sort(function (a, b) {
-          let aParent = a.getParent ? a.getParent() : null;
-          let bParent = b.getParent ? b.getParent() : null;
-          if (aParent === me.name) return -1;
-          if (bParent === me.name) return 1;
+          const aIsMine = !!a.getParent && a.getParent() === me.name;
+          const bIsMine = !!b.getParent && b.getParent() === me.name;
+          if (aIsMine !== bIsMine) return aIsMine ? -1 : 1;
           return getDistance(me, a) - getDistance(me, b);
         }).some(function (portal) {
           return Pather.usePortal(null, null, portal);

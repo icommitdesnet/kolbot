@@ -330,8 +330,9 @@ const Mule = {
          * and move gheed's charm to the end of the list
          */
         list.sort(function (a, b) {
-          if (a.isGheeds && !Pickit.canPick(a)) return 1;
-          if (b.isGheeds && !Pickit.canPick(b)) return -1;
+          const aLast = a.isGheeds && !Pickit.canPick(a);
+          const bLast = b.isGheeds && !Pickit.canPick(b);
+          if (aLast !== bLast) return aLast ? 1 : -1;
 
           return (b.sizex * b.sizey - a.sizex * a.sizey);
         });

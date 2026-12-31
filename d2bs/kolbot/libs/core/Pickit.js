@@ -98,8 +98,9 @@ const Pickit = {
    * @param {ItemUnit} unitB 
    */
   sortFastPickItems: function (unitA, unitB) {
-    if (unitA.itemType === sdk.items.type.Rune || unitA.unique) return -1;
-    if (unitB.itemType === sdk.items.type.Rune || unitB.unique) return 1;
+    const aFirst = unitA.itemType === sdk.items.type.Rune || unitA.unique;
+    const bFirst = unitB.itemType === sdk.items.type.Rune || unitB.unique;
+    if (aFirst !== bFirst) return aFirst ? -1 : 1;
 
     return getDistance(me, unitA) - getDistance(me, unitB);
   },

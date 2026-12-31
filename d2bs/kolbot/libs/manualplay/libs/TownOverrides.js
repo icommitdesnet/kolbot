@@ -21,15 +21,11 @@ Town.stash = function (stashGold = true) {
         && !(item.isEquippedCharm && (item.unique || Storage.Inventory.IsLocked(item, Config.Inventory)));
     })
     .sort(function (a, b) {
-      if ((a.itemType >= sdk.items.type.Amethyst
-        && a.itemType <= sdk.items.type.Skull) || a.itemType === sdk.items.type.Rune || a.unique) {
-        return -1;
-      }
-
-      if ((b.itemType >= sdk.items.type.Amethyst
-        && b.itemType <= sdk.items.type.Skull) || b.itemType === sdk.items.type.Rune || b.unique) {
-        return 1;
-      }
+      const [aFirst, bFirst] = [a, b].map(function (item) {
+        return (item.itemType >= sdk.items.type.Amethyst && item.itemType <= sdk.items.type.Skull)
+          || item.itemType === sdk.items.type.Rune || item.unique;
+      });
+      if (aFirst !== bFirst) return aFirst ? -1 : 1;
 
       return a.quality - b.quality;
     });

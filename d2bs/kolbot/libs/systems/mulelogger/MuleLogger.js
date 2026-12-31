@@ -14,7 +14,7 @@ const MuleLogger = {
    * @returns {boolean} True if logging ran (and the game was quit), false if this game didn't match.
    */
   inGameCheck: function () {
-    if (getScript("D2BotMuleLog.dbj") && this.LogGame[0] && me.gamename.match(this.LogGame[0], "i")) {
+    if (getScript("D2BotMuleLog.dbj") && this.LogGame[0] && new RegExp(this.LogGame[0], "i").test(me.gamename)) {
       console.log("ÿc4MuleLoggerÿc0: Logging items on " + me.account + " - " + me.name + ".");
       D2Bot.printToConsole("MuleLogger: Logging items on " + me.account + " - " + me.name + ".", sdk.colors.D2Bot.DarkGold);
       this.logChar();

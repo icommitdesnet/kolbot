@@ -54,7 +54,7 @@ const Gambling = {
 
     if (info && info.goldFinder) {
       for (let i = 0; i < info.gambleGames.length; i += 1) {
-        if (info.gambleGames[i] && me.gamename.match(info.gambleGames[i], "i")) {
+        if (info.gambleGames[i] && new RegExp(info.gambleGames[i], "i").test(me.gamename)) {
           this.dropGold();
           DataFile.updateStats("gold");
           delay(5000);
@@ -151,7 +151,7 @@ const Gambling = {
     function checkEvent(mode, msg) {
       if (mode === 4) {
         for (let i = 0; i < info.gambleGames.length; i += 1) {
-          if (info.gambleGames[i] && msg.match(info.gambleGames[i], "i")) {
+          if (info.gambleGames[i] && new RegExp(info.gambleGames[i], "i").test(msg)) {
             game = msg.split("/");
 
             break;

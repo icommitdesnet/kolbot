@@ -66,7 +66,7 @@ if (!global.hasOwnProperty("includeCoreLibs")) {
         .filter(function (file) {
           return file.endsWith(".js")
             && !obj.exclude.includes(file)
-            && !file.match("util.js", "gi");
+            && !/util\.js/i.test(file);
         })
         .forEach(function (x) {
           if (!includeIfNotIncluded("core/" + x)) {

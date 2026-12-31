@@ -316,6 +316,7 @@ const MuleLogger = {
     items.sort(function (a, b) {
       if (a.mode < b.mode) return -1;
       if (a.mode > b.mode) return 1;
+      if (a.location === b.location) return 0;
       if (a.location === sdk.storage.Cube) return -1;
       if (b.location === sdk.storage.Cube) return 1;
       return b.location - a.location;

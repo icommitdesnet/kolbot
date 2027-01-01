@@ -1830,10 +1830,8 @@ Unit.prototype.getStatEx = function (id, subid) {
       if (this.desc) {
         temp = this.desc.split("\n");
 
-        regex = new RegExp(getLocaleString(sdk.locale.text.EnhancedDefense).replace(/^\s+|\s+$/g, ""), "i");
-
         for (let i = 0; i < temp.length; i += 1) {
-          if (regex.test(temp[i])) {
+          if (temp[i].match(getLocaleString(sdk.locale.text.EnhancedDefense).replace(/^\s+|\s+$/g, ""), "i")) {
             return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
           }
         }
@@ -1850,11 +1848,8 @@ Unit.prototype.getStatEx = function (id, subid) {
       if (this.desc) {
         temp = this.desc.split("\n");
 
-        // the game's text may be written differently here than in the description (Enhanced damage)
-        regex = new RegExp(getLocaleString(sdk.locale.text.EnhancedDamage).replace(/^\s+|\s+$/g, ""), "i");
-
         for (let i = 0; i < temp.length; i += 1) {
-          if (regex.test(temp[i])) {
+          if (temp[i].match(getLocaleString(sdk.locale.text.EnhancedDamage).replace(/^\s+|\s+$/g, ""), "i")) {
             return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
           }
         }

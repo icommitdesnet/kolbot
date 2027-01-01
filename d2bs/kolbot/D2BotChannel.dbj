@@ -101,7 +101,7 @@ const locationAction = (function () {
 
       for (let condition of filterSet) {
         // Break the inner loop if an element didn't match or if an element is invalid
-        if (!condition || !new RegExp(condition, "i").test(game)) {
+        if (!condition || !game.match(condition, "gi")) {
           conditionsMatched = false;
           break;
         }
@@ -164,7 +164,7 @@ const locationAction = (function () {
 
       let fullText = lines.join(" ").replace(/\s+/g, " ");
 
-      if (new RegExp(ChannelConfig.MutedKeyTrigger.replace(/\s+/g, " "), "i").test(fullText)) {
+      if (fullText.match(ChannelConfig.MutedKeyTrigger.replace(/\s+/g, " "), "gi")) {
         D2Bot.printToConsole(Starter.gameInfo.mpq + " is muted.", sdk.colors.D2Bot.Gold);
 
         ControlAction.mutedKey = true;
@@ -266,7 +266,7 @@ const locationAction = (function () {
             let [,, gameName, _private] = match;
             // check if this is a game we are looking for - what about just following the friend in all games that are not private?
             for (let gInfo of ChannelConfig.Games) {
-              if (new RegExp(gInfo.game, "i").test(gameName)
+              if (gameName.match(gInfo.game, "gi")
                 && !exclude(gameName)
                 && !String.isEqual(gameName, joinInfo.oldGame)
                 && !badGames.has(gameName)) {

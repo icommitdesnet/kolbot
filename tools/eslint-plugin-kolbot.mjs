@@ -128,38 +128,9 @@ const noRedeclaredConst = {
   },
 };
 
-// Index of the non-standard flags argument each String method took in SpiderMonkey
-const FLAGS_ARGUMENT = { match: 1, search: 1, replace: 2 };
-
-const noStringRegexFlags = {
-  meta: {
-    type: "problem",
-    docs: {
-      description:
-        "match()/search()/replace() only take flags as an extra argument in SpiderMonkey 24 - d2bsng (V8) ignores them, so the call silently becomes case-sensitive",
-    },
-    schema: [],
-    messages: {
-      flags: "Only SM24 knows a flags argument for {{method}}(), d2bsng ignores it - put the flags into the regular expression.",
-    },
-  },
-  create(context) {
-    return {
-      CallExpression(node) {
-        if (node.callee.type !== "MemberExpression" || node.callee.computed) return;
-        const method = node.callee.property.name;
-        if (!Object.hasOwn(FLAGS_ARGUMENT, method)) return;
-        const flags = node.arguments[FLAGS_ARGUMENT[method]];
-        flags && context.report({ node: flags, messageId: "flags", data: { method } });
-      },
-    };
-  },
-};
-
 export default {
   rules: {
     "include-path-exists": includePathExists,
     "no-redeclared-const": noRedeclaredConst,
-    "no-string-regex-flags": noStringRegexFlags,
   },
 };

@@ -552,7 +552,7 @@ const Item = {
       const sock = unit.getItem();
       let desc = this.getItemDesc(unit);
 
-      if (/kept/i.test(action)) {
+      if (action.match("kept", "i")) {
         lastArea = DataFile.getStats().lastArea;
         lastArea && (desc += ("\n\\xffc0Area: " + lastArea));
       }

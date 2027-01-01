@@ -69,10 +69,9 @@ const AutoStat = new function () {
 
     if (unit) {
       let temp = unit.description.split("\n");
-      const regex = new RegExp(getLocaleString(string), "i");
 
       for (let i = 0; i < temp.length; i += 1) {
-        if (regex.test(temp[i])) {
+        if (temp[i].match(getLocaleString(string), "i")) {
           if (parseInt(temp[i].replace(/(y|ÿ)c[0-9!"+<;.*]/, ""), 10) === stats) {
             return true;
           }

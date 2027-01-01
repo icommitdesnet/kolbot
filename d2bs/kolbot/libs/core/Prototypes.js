@@ -1727,10 +1727,10 @@ Unit.prototype.getStatEx = function (id, subid) {
 
       if (this.desc) {
         temp = this.desc.split("\n");
-        regex = new RegExp("\\+\\d+ " + getLocaleString(sdk.locale.text.Defense).replace(/^\s+|\s+$/g, ""), "i");
+        regex = new RegExp("\\+\\d+ " + getLocaleString(sdk.locale.text.Defense).replace(/^\s+|\s+$/g, ""));
 
         for (let i = 0; i < temp.length; i += 1) {
-          if (regex.test(temp[i])) {
+          if (temp[i].match(regex, "i")) {
             return parseInt(temp[i].replace(/ÿc[0-9!"+<;.*]/, ""), 10);
           }
         }

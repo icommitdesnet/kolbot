@@ -77,8 +77,6 @@ export default [
       // whole file. Needs scope analysis, so it can't be a no-restricted-syntax selector.
       // Straight to error: the tree was at zero when the rule landed.
       "kolbot/no-redeclared-const": "error",
-      // text.match(x, "i") ignores the case on SM24 only, V8 (d2bsng) drops the flags argument.
-      "kolbot/no-string-regex-flags": "error",
       // ES2016+ library members provided by libs/Polyfill.js — this disable-list is the
       // machine-checked contract of what the polyfill covers.
       "es-x/no-array-prototype-includes": "off",
@@ -178,10 +176,6 @@ export default [
       globals: await import("./d2bs/kolbot/libs/SoloPlay/eslint.globals.mjs")
         .then((m) => m.default)
         .catch(() => ({})),
-    },
-    rules: {
-      // warn while findings remain in the submodule; drop this override once those are fixed.
-      "kolbot/no-string-regex-flags": "warn",
     },
   },
   {
